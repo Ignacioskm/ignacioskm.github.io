@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5d7a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Mar en Los Lilenes</title>
+<style>
+:root{
+  --bg:#f4f8fa; --card:#fff; --ink:#12303d; --mute:#5b7480; --line:#dbe6eb; --brand:#0b5d7a;
+  --good:#1f9d63; --careful:#d99a00; --poor:#e2662b; --no:#c93434;
+  --good-bg:#e3f5ec; --careful-bg:#fff4d6; --poor-bg:#fde5d8; --no-bg:#fbe0e0;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0c1a21; --card:#132630; --ink:#e6f0f4; --mute:#93aab5; --line:#24404d; --brand:#5cc3e4;
+    --good-bg:#12392a; --careful-bg:#3c3210; --poor-bg:#41230f; --no-bg:#431818; --good:#43c98a; --careful:#f0b72f; --poor:#f08a54; --no:#ef6b6b; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+@media (prefers-color-scheme:dark){header{color:#06202b}}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 0;font-size:13px;opacity:.9}
+main{max-width:720px;margin:0 auto;padding:14px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label{font-size:13px;color:var(--mute)}
+select,input[type=date],button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+@media (prefers-color-scheme:dark){button.primary{color:#06202b}}
+.days{display:grid;gap:10px}
+.day{border-radius:14px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.day>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;padding:12px}
+.day>summary::-webkit-details-marker{display:none}
+.dot{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#fff}
+.good .dot{background:var(--good)} .careful .dot{background:var(--careful)} .poor .dot{background:var(--poor)} .no .dot{background:var(--no)}
+.day.good{border-left:6px solid var(--good)} .day.careful{border-left:6px solid var(--careful)} .day.poor{border-left:6px solid var(--poor)} .day.no{border-left:6px solid var(--no)}
+.dname{font-weight:700} .dsub{font-size:13px;color:var(--mute)}
+.pill{font-size:12px;padding:3px 9px;border-radius:99px;font-weight:600;white-space:nowrap}
+.good .pill{background:var(--good-bg);color:var(--good)} .careful .pill{background:var(--careful-bg);color:var(--careful)}
+.poor .pill{background:var(--poor-bg);color:var(--poor)} .no .pill{background:var(--no-bg);color:var(--no)}
+.detail{padding:0 14px 14px;border-top:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--bg);border-radius:10px;padding:8px;text-align:center}
+.stat b{display:block;font-size:17px} .stat span{font-size:11px;color:var(--mute)}
+.why{display:flex;gap:8px;margin:8px 0;font-size:14.5px}
+.why i{font-style:normal;flex:none;width:22px}
+.hours{display:flex;gap:3px;margin:10px 0 2px}
+.hours div{flex:1;text-align:center;font-size:10px;color:var(--mute)}
+.hours span{display:block;height:26px;border-radius:5px;margin-bottom:2px}
+.hours .good span{background:var(--good)} .hours .careful span{background:var(--careful)} .hours .poor span{background:var(--poor)} .hours .no span{background:var(--no)}
+.note{font-size:13px;color:var(--mute)}
+.warn{background:var(--careful-bg);border:1px solid var(--careful);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+.err{background:var(--no-bg);border:1px solid var(--no);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend em{width:10px;height:10px;border-radius:50%;display:inline-block}
+details.how summary{cursor:pointer;font-weight:600}
+details.how p, details.how li{font-size:14px}
+a{color:var(--brand)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌊 Mar en Los Lilenes</h1>
+  <p>Concón · ¿cómo estará para nadar en los próximos 7 días?</p>
+</header>
+<main>
+  <div id="status"></div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="ref">Día de referencia (cuando el mar estuvo bueno)</label><br>
+        <input type="date" id="ref">
+      </div>
+      <div>
+        <label for="lvl">Mi nivel</label><br>
+        <select id="lvl">
+          <option value="1.3">Prudente / con niños</option>
+          <option value="1" selected>Nadador normal</option>
+          <option value="0.8">Nadador experimentado</option>
+        </select>
+      </div>
+      <button class="primary" id="reload" style="margin-left:auto">Actualizar</button>
+    </div>
+    <p class="note" id="baseinfo" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="legend card" style="padding:10px 14px">
+    <span><em style="background:var(--good)"></em>Bueno</span>
+    <span><em style="background:var(--careful)"></em>Con precaución</span>
+    <span><em style="background:var(--poor)"></em>Mejor no meterse</span>
+    <span><em style="background:var(--no)"></em>No nadar</span>
+  </div>
+
+  <div id="days" class="days"></div>
+
+  <div class="card" style="margin-top:12px">
+    <details class="how">
+      <summary>¿Cómo se calcula esto?</summary>
+      <p>Cada hora recibe una nota de 0 a 100. La nota baja cuando las olas tienen más <b>energía</b> que tu día de referencia (se combina altura y tiempo entre olas: una ola de 1,5 m cada 14 s empuja mucho más que una de 1,5 m cada 7 s), cuando hay viento fuerte o ráfagas, y cuando el agua está muy fría.</p>
+      <p>Además hay topes de seguridad que no dependen de tu día de referencia: olas de 3 m o más, mar de fondo largo y alto (marejada), o ráfagas de 55 km/h o más fuerzan la nota hacia abajo.</p>
+      <p>El número grande es la mejor ventana de 3 horas del día entre las 10 y las 19 h. Toca un día para ver el detalle por hora y la explicación.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <b>Importante</b>
+    <p class="note" style="margin:6px 0 0">Esto es un modelo global con ~5 km de resolución, no una medición en la playa. No ve las corrientes de retorno ni los cambios locales de la bahía. Úsalo para elegir el día, y la decisión final se toma en la orilla: si la playa tiene salvavidas y bandera, sigue sus indicaciones; si no la hay o el mar te da dudas, no entres. Revisa también la app oficial <b>Playas Chile</b> de la Armada (Directemar) y los avisos de marejadas del SHOA.</p>
+    <p class="note" style="margin:8px 0 0">Datos: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0).</p>
+  </div>
+</main>
+
+<script src="logic.js"></script>
+<script>
+(function () {
+  const L = window.Lilenes;
+  const MARINE = 'https://marine-api.open-meteo.com/v1/marine?latitude=-32.93&longitude=-71.58'
+    + '&hourly=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,swell_wave_direction,wind_wave_height,sea_surface_temperature,sea_level_height_msl'
+    + '&past_days=3&forecast_days=8&timezone=America%2FSantiago';
+  const WEATHER = 'https://api.open-meteo.com/v1/forecast?latitude=-32.94&longitude=-71.53'
+    + '&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation_probability,cloud_cover'
+    + '&past_days=3&forecast_days=8&timezone=America%2FSantiago&wind_speed_unit=kmh';
+  const KEY = 'lilenes-cache-v1';
+  const $ = (id) => document.getElementById(id);
+  const DAYS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const store = {
+    get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+    set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  };
+
+  let hours = [], today = null, fetchedAt = null, stale = false;
+
+  function fmtDate(d){ const [y,m,dd] = d.split('-').map(Number); const w = new Date(y, m-1, dd).getDay(); return { wd: DAYS[w], text: dd + ' ' + MONTHS[m-1] }; }
+  const f0 = (v) => v == null || !isFinite(v) ? '–' : Math.round(v);
+  const f1 = (v) => v == null || !isFinite(v) ? '–' : v.toFixed(1).replace('.', ',');
+
+  function localToday(){
+    // fecha de hoy en Santiago
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year:'numeric', month:'2-digit', day:'2-digit' }).format(new Date());
+    return p;
+  }
+  function addDays(d, n){ const [y,m,dd] = d.split('-').map(Number); const t = new Date(Date.UTC(y, m-1, dd + n)); return t.toISOString().slice(0,10); }
+
+  async function load(){
+    $('reload').disabled = true; $('reload').textContent = 'Cargando…';
+    try {
+      const [m, w] = await Promise.all([
+        fetch(MARINE).then((r) => { if (!r.ok) throw new Error('marine ' + r.status); return r.json(); }),
+        fetch(WEATHER).then((r) => { if (!r.ok) throw new Error('weather ' + r.status); return r.json(); })
+      ]);
+      store.set(KEY, { m, w, at: Date.now() });
+      stale = false; fetchedAt = Date.now();
+      hours = L.join(m, w);
+    } catch (e) {
+      const c = store.get(KEY);
+      if (c && c.m && c.w) {
+        hours = L.join(c.m, c.w); fetchedAt = c.at; stale = true;
+      } else {
+        $('status').innerHTML = '<div class="err"><b>No pude traer los datos.</b> Revisa tu conexión e intenta de nuevo.</div>';
+        $('days').innerHTML = '';
+        reset(); return;
+      }
+    }
+    today = localToday();
+    // día de referencia: el guardado por el usuario, o ayer
+    const saved = store.get('lilenes-ref');
+    const avail = new Set(hours.map((h) => h.date));
+    let ref = saved && avail.has(saved) ? saved : addDays(today, -1);
+    if (!avail.has(ref)) ref = null;
+    $('ref').value = ref || '';
+    $('ref').min = hours[0] ? hours[0].date : '';
+    $('ref').max = addDays(today, 0);
+    render();
+    reset();
+  }
+  function reset(){ $('reload').disabled = false; $('reload').textContent = 'Actualizar'; }
+
+  function render(){
+    const k = parseFloat($('lvl').value);
+    const refDate = $('ref').value;
+    let base = refDate ? L.baselineFrom(hours, refDate) : null;
+    let usedDefault = false;
+    if (!base) { base = L.DEFAULT_BASE; usedDefault = true; }
+
+    let s = '';
+    if (stale) s += '<div class="warn">Sin conexión: muestro los últimos datos guardados (' + new Date(fetchedAt).toLocaleString('es-CL', {dateStyle:'short', timeStyle:'short'}) + '). Pueden estar desactualizados.</div>';
+    $('status').innerHTML = s;
+
+    $('baseinfo').innerHTML = usedDefault
+      ? 'No hay datos de ese día; uso valores típicos de un día tranquilo (olas ~1,4 m).'
+      : 'Ese día el modelo marcó olas de ' + f1(base.wave) + ' m cada ' + f0(base.period) + ' s y viento de ' + f0(base.wind) + ' km/h. Comparo los próximos días contra eso.'
+        + (base.wave > 2 ? ' <b>Ojo:</b> olas bastante altas para un día “tranquilo”; si no recuerdas bien cómo estuvo, prueba con otro día.' : '');
+
+    const out = [];
+    for (let i = 0; i < 7; i++) {
+      const date = addDays(today, i);
+      const d = L.analyzeDay(hours, date, base, k);
+      if (d) out.push({ date, d, i });
+    }
+    $('days').innerHTML = out.map(({ date, d, i }) => {
+      const f = fmtDate(date);
+      const name = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : f.wd.charAt(0).toUpperCase() + f.wd.slice(1);
+      const lvl = d.level;
+      const hrs = d.scored.filter((x) => x.h.hour >= 8 && x.h.hour <= 20);
+      const expl = L.explain(d, base).map((e) => '<div class="why"><i>' + e.icon + '</i><span>' + e.text + '</span></div>').join('');
+      const tide = d.tides.length ? '<div class="why"><i>↕️</i><span>Marea (aprox.): ' + d.tides.map((t) => t.type + ' ' + String(t.hour).padStart(2,'0') + ':00').join(' · ') + '. La marea cambia dónde revienta la ola y cuánta playa hay; no es lo que decide si se puede nadar.</span></div>' : '';
+      const win = d.best.avg >= 52 ? 'mejor hora: ' + String(d.best.from).padStart(2,'0') + ' a ' + String(d.best.to).padStart(2,'0') + ' h' : 'sin buena ventana';
+      return '<details class="day ' + lvl.key + '"' + (i === 0 ? ' open' : '') + '>'
+        + '<summary><div class="dot">' + d.best.avg + '</div>'
+        + '<div><div class="dname">' + name + ' <span class="dsub">' + f.text + '</span></div><div class="dsub">' + win + '</div></div>'
+        + '<span class="pill">' + lvl.label + '</span></summary>'
+        + '<div class="detail">'
+        + '<div class="stats">'
+        + '<div class="stat"><b>' + f1(d.wave) + ' m</b><span>olas</span></div>'
+        + '<div class="stat"><b>' + f0(d.period) + ' s</b><span>entre olas</span></div>'
+        + '<div class="stat"><b>' + f0(d.wind) + ' km/h</b><span>viento</span></div>'
+        + '<div class="stat"><b>' + f0(d.maxGust) + ' km/h</b><span>ráfaga máx.</span></div>'
+        + '<div class="stat"><b>' + f1(d.sst) + ' °C</b><span>agua</span></div>'
+        + '<div class="stat"><b>' + (isFinite(d.temp) ? f0(d.temp) + ' °C' : '–') + '</b><span>aire máx.</span></div>'
+        + '</div>'
+        + '<div class="hours">' + hrs.map((x) => '<div class="' + x.s.level.key + '"><span title="' + x.s.score + '"></span>' + x.h.hour + '</div>').join('') + '</div>'
+        + '<p class="note" style="margin:0 0 6px">Cada barra es una hora (8 a 20 h).</p>'
+        + expl + tide
+        + '</div></details>';
+    }).join('');
+  }
+
+  $('ref').addEventListener('change', () => { if ($('ref').value) store.set('lilenes-ref', $('ref').value); render(); });
+  $('lvl').addEventListener('change', () => { store.set('lilenes-lvl', $('lvl').value); render(); });
+  $('reload').addEventListener('click', load);
+  const lv = store.get('lilenes-lvl'); if (lv) $('lvl').value = lv;
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  load();
+})();
+</script>
+</body>
+</html>
